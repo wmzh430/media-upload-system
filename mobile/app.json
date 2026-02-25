@@ -1,0 +1,11 @@
+{
+  "expo": {
+    "name": "MediaUploadMobile",
+    "slug": "media-upload-mobile",
+    "version": "1.0.0",
+    "platforms": [
+      "ios",
+      "android"
+    ]
+  }
+}

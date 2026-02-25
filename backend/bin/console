@@ -1,0 +1,23 @@
+#!/usr/bin/env php
+<?php
+declare(strict_types=1);
+
+require dirname(__DIR__).'/vendor/autoload.php';
+
+use Symfony\Component\Console\Application;
+use Predis\Client as RedisClient;
+
+$storageRoot = dirname(__DIR__).'/storage';
+$tmpRoot = dirname(__DIR__).'/var/tmp_uploads';
+@mkdir($storageRoot, 0777, true);
+@mkdir($tmpRoot, 0777, true);
+
+$redis = null;
+try { $redis = new RedisClient('tcp://127.0.0.1:6379'); } catch (Throwable $e) { $redis = null; }
+
+$svc = new App\Service\UploadService($tmpRoot, $storageRoot, $redis);
+
+$app = new Application('media-upload', '0.1.0');
+$app->add(new App\Command\CleanupIncompleteCommand($svc));
+$app->add(new App\Command\CleanupStoredCommand($svc));
+$app->run();
